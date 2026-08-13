@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PixelCraft — Photo Editor</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #0b0d12;
+    color: white;
+    min-height: 100vh;
+}
+
+header {
+    padding: 18px 20px;
+    background: #12151d;
+    border-bottom: 1px solid #292d38;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.logo span {
+    color: #7c5cff;
+}
+
+header p {
+    font-size: 12px;
+    color: #9298a6;
+}
+
+.container {
+    width: 100%;
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+.upload-box {
+    border: 2px dashed #414655;
+    border-radius: 18px;
+    padding: 35px 20px;
+    text-align: center;
+    background: #11141b;
+    margin-bottom: 20px;
+}
+
+.upload-box h2 {
+    margin-bottom: 8px;
+}
+
+.upload-box p {
+    color: #8d93a1;
+    margin-bottom: 20px;
+}
+
+input[type="file"] {
+    display: none;
+}
+
+.upload-btn,
+.download-btn {
+    display: inline-block;
+    background: #7c5cff;
+    color: white;
+    padding: 13px 22px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    border: none;
+}
+
+.editor {
+    display: none;
+    gap: 20px;
+}
+
+.preview {
+    flex: 1;
+    min-height: 350px;
+    background: #11141b;
+    border-radius: 18px;
+    padding: 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+canvas {
+    max-width: 100%;
+    max-height: 65vh;
+    border-radius: 10px;
+}
+
+.controls {
+    width: 320px;
+    background: #11141b;
+    border-radius: 18px;
+    padding: 20px;
+}
+
+.control {
+    margin-bottom: 20px;
+}
+
+.control label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.value {
+    color: #9f8cff;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: #7c5cff;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.action {
+    border: 1px solid #363b48;
+    background: #191d26;
+    color: white;
+    padding: 12px;
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.action:hover {
+    background: #242936;
+}
+
+.download-btn {
+    width: 100%;
+    margin-top: 15px;
+}
+
+@media (max-width: 750px) {
+    .editor {
+        flex-direction: column;
+    }
+
+    .controls {
+        width: 100%;
+    }
+
+    .preview {
+        min-height: 250px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Pixel<span>Craft</span></div>
+    <p>Free Photo Editor</p>
+</header>
+
+<div class="container">
+
+    <div class="upload-box" id="uploadBox">
+        <h2>Edit your photo</h2>
+        <p>Upload an image and start editing instantly.</p>
+
+        <label class="upload-btn">
+            Choose Photo
+            <input type="file" id="fileInput" accept="image/*">
+        </label>
+    </div>
+
+    <div class="editor" id="editor">
+
+        <div class="preview">
+            <canvas id="canvas"></canvas>
+        </div>
+
+        <div class="controls">
+
+            <div class="control">
+                <label>
+                    Brightness
+                    <span class="value" id="brightnessValue">100%</span>
+                </label>
+
+                <input
+                    type="range"
+                    id="brightness"
+                    min="0"
+                    max="200"
+                    value="100"
+                >
+            </div>
+
+            <div class="control">
+                <label>
+                    Contrast
+                    <span class="value" id="contrastValue">100%</span>
+                </label>
+
+                <input
+                    type="range"
+                    id="contrast"
+                    min="0"
+                    max="200"
+                    value="100"
+                >
+            </div>
+
+            <div class="control">
+                <label>
+                    Saturation
+                    <span class="value" id="saturationValue">100%</span>
+                </label>
+
+                <input
+                    type="range"
+                    id="saturation"
+                    min="0"
+                    max="200"
+                    value="100"
+                >
+            </div>
+
+            <div class="control">
+                <label>
+                    Grayscale
+                    <span class="value" id="grayscaleValue">0%</span>
+                </label>
+
+                <input
+                    type="range"
+                    id="grayscale"
+                    min="0"
+                    max="100"
+                    value="0"
+                >
+            </div>
+
+            <div class="buttons">
+                <button class="action" onclick="rotateLeft()">↶ Rotate</button>
+                <button class="action" onclick="rotateRight()">↷ Rotate</button>
+                <button class="action" onclick="flipHorizontal()">↔ Flip</button>
+                <button class="action" onclick="resetEditor()">Reset</button>
+            </div>
+
+            <button class="download-btn" onclick="downloadImage()">
+                ⬇ Download Photo
+            </button>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+const fileInput = document.getElementById("fileInput");
+const uploadBox = document.getElementById("uploadBox");
+const editor = document.getElementById("editor");
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let image = new Image();
+let rotation = 0;
+let flipped = false;
+
+let settings = {
+    brightness: 100,
+    contrast: 100,
+    saturation: 100,
+    grayscale: 0
+};
+
+fileInput.addEventListener("change", function(e) {
+
+    const file = e.target.files[0];
+
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+
+        image.onload = function() {
+
+            uploadBox.style.display = "none";
+            editor.style.display = "flex";
+
+            drawImage();
+
+        };
+
+        image.src = event.target.result;
+    };
+
+    reader.readAsDataURL(file);
+});
+
+
+function drawImage() {
+
+    let width = image.width;
+    let height = image.height;
+
+    if (rotation % 180 !== 0) {
+        [width, height] = [height, width];
+    }
+
+    canvas.width = width;
+    canvas.height = height;
+
+    ctx.save();
+
+    ctx.clearRect(0, 0, width, height);
+
+    ctx.translate(width / 2, height / 2);
+
+    ctx.rotate(rotation * Math.PI / 180);
+
+    if (flipped) {
+        ctx.scale(-1, 1);
+    }
+
+    ctx.filter =
+        `brightness(${settings.brightness}%)
+         contrast(${settings.contrast}%)
+         saturate(${settings.saturation}%)
+         grayscale(${settings.grayscale}%)`;
+
+    ctx.drawImage(
+        image,
+        -image.width / 2,
+        -image.height / 2
+    );
+
+    ctx.restore();
+}
+
+
+function updateSetting(name, value) {
+
+    settings[name] = value;
+
+    document.getElementById(name + "Value").textContent =
+        value + "%";
+
+    drawImage();
+}
+
+
+document.getElementById("brightness")
+.addEventListener("input", function() {
+    updateSetting("brightness", this.value);
+});
+
+document.getElementById("contrast")
+.addEventListener("input", function() {
+    updateSetting("contrast", this.value);
+});
+
+document.getElementById("saturation")
+.addEventListener("input", function() {
+    updateSetting("saturation", this.value);
+});
+
+document.getElementById("grayscale")
+.addEventListener("input", function() {
+    updateSetting("grayscale", this.value);
+});
+
+
+function rotateLeft() {
+
+    rotation -= 90;
+
+    drawImage();
+}
+
+
+function rotateRight() {
+
+    rotation += 90;
+
+    drawImage();
+}
+
+
+function flipHorizontal() {
+
+    flipped = !flipped;
+
+    drawImage();
+}
+
+
+function resetEditor() {
+
+    settings = {
+        brightness: 100,
+        contrast: 100,
+        saturation: 100,
+        grayscale: 0
+    };
+
+    rotation = 0;
+    flipped = false;
+
+    document.getElementById("brightness").value = 100;
+    document.getElementById("contrast").value = 100;
+    document.getElementById("saturation").value = 100;
+    document.getElementById("grayscale").value = 0;
+
+    document.getElementById("brightnessValue").textContent = "100%";
+    document.getElementById("contrastValue").textContent = "100%";
+    document.getElementById("saturationValue").textContent = "100%";
+    document.getElementById("grayscaleValue").textContent = "0%";
+
+    drawImage();
+}
+
+
+function downloadImage() {
+
+    const link = document.createElement("a");
+
+    link.download = "pixelcraft-edited-photo.png";
+
+    link.href = canvas.toDataURL("image/png");
+
+    link.click();
+}
+
+</script>
+
+</body>
+</html>
